@@ -1,2 +1,5 @@
 /target
-dictionary.db
+/assets
+dictionary.db*
+.env
+gcide*.tar.gz

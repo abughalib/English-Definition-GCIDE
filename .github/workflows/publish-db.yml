@@ -1,0 +1,53 @@
+name: Publish Dictionary DB
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Cache GCIDE Archives
+        id: cache-gcide
+        uses: actions/cache@v4
+        with:
+          path: gcide.tar.gz
+          key: cache-gcide-0.54
+
+      - name: Download and extract GCIDE
+        run: |
+          mkdir -p assets/gcide
+          if [ ! -f gcide.tar.gz ]; then
+            curl -sSL https://ftp.gnu.org/gnu/gcide/gcide-0.54.tar.gz -o gcide.tar.gz
+          fi
+          tar -xzf gcide.tar.gz -C assets/gcide --strip-components=1
+
+      - name: Build and generate dictionary.db
+        run: cargo run --release
+
+      - name: Upload dictionary.db as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dictionary-db
+          path: dictionary.db
+          retention-days: 90
+
+      - name: Publish to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dictionary.db

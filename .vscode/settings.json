@@ -1,0 +1,11 @@
+{
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "driver": "SQLite",
+            "database": "${workspaceFolder:english_dictionary_gcide}/dictionary.db",
+            "name": "database"
+        }
+    ],
+    "sqltools.useNodeRuntime": true
+}
